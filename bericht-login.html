@@ -109,6 +109,20 @@
         .btn-anmelden:focus-visible { outline: 3px solid rgba(26, 26, 26, 0.35); outline-offset: 2px; }
         .btn-anmelden:disabled { opacity: 0.6; cursor: wait; }
 
+        .btn-zeigen {
+            border: 1px solid var(--farbe-linie);
+            border-left: 0;
+            border-radius: 0 0.25rem 0.25rem 0;
+            background: var(--farbe-flaeche);
+            color: var(--farbe-text);
+            font-size: 0.85rem;
+            padding: 0 0.85rem;
+            min-width: 5.5rem;
+        }
+
+        .btn-zeigen:hover { background: var(--farbe-linie); }
+        .btn-zeigen:focus-visible { outline: 3px solid rgba(26, 26, 26, 0.35); outline-offset: 2px; }
+
         .link-schlicht {
             background: none;
             border: 0;
@@ -160,8 +174,12 @@
 
             <div class="mb-2">
                 <label for="passwort" class="form-label">Passwort</label>
-                <input type="password" class="form-control" id="passwort" name="passwort"
-                       autocomplete="current-password" required>
+                <div class="input-group">
+                    <input type="password" class="form-control" id="passwort" name="passwort"
+                           autocomplete="current-password" required>
+                    <button type="button" class="btn-zeigen" id="passwort-zeigen"
+                            aria-label="Passwort anzeigen" aria-pressed="false">Anzeigen</button>
+                </div>
             </div>
 
             <div class="text-end mb-1">
@@ -264,6 +282,17 @@
             knopf.disabled = false;
             knopf.textContent = "Anmelden";
         }
+    });
+
+    /* Passwort ein- und ausblenden */
+    const zeigenKnopf = document.getElementById("passwort-zeigen");
+    zeigenKnopf.addEventListener("click", () => {
+        const sichtbar = passwortFeld.type === "text";
+        passwortFeld.type = sichtbar ? "password" : "text";
+        zeigenKnopf.textContent = sichtbar ? "Anzeigen" : "Verbergen";
+        zeigenKnopf.setAttribute("aria-label", sichtbar ? "Passwort anzeigen" : "Passwort verbergen");
+        zeigenKnopf.setAttribute("aria-pressed", String(!sichtbar));
+        passwortFeld.focus();
     });
 
     document.getElementById("passwort-vergessen").addEventListener("click", async () => {

@@ -232,6 +232,20 @@
         el("downloads").replaceChildren();
     }
 
+    /* Zeitstempel in Ortszeit des Geräts, ohne Doppelpunkte (Windows erlaubt keine) */
+    function zeitstempel() {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_` +
+               `${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}`;
+    }
+
+    /* Dateiname vom Backend + Datum und Uhrzeit des Downloads */
+    function nameMitZeit(name) {
+        const basis = (name || "Bericht").replace(/\.docx$/i, "");
+        return `${basis}_${zeitstempel()}.docx`;
+    }
+
     function zeigeDownloads(dateien) {
         aufraeumen();
         for (const datei of dateien) {
@@ -240,7 +254,11 @@
             const link = document.createElement("a");
             link.className = "btn-download";
             link.href = url;
-            link.download = datei.name;
+            link.download = nameMitZeit(datei.name);
+            /* Zeitstempel erst beim Klick setzen = echte Download-Zeit */
+            link.addEventListener("click", () => {
+                link.download = nameMitZeit(datei.name);
+            });
             link.textContent = BESCHRIFTUNG[datei.art] || datei.name;
             el("downloads").appendChild(link);
         }
